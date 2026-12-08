@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -42,19 +42,15 @@
         <h1 class="serif text-xl sm:text-2xl font-bold text-[#4A3525]">아버님 자서전</h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-2">
         <button id="btn-font-toggle" onclick="toggleFontSize()"
-          class="px-3 py-2 rounded-xl bg-white border-2 border-[#C8B69E] text-[#4A3525] font-bold text-sm sm:text-base shadow-sm active:scale-95 transition">
+          class="px-3.5 py-2 rounded-xl bg-white border-2 border-[#C8B69E] text-[#4A3525] font-bold text-base shadow-sm active:scale-95 transition">
           🔍 글자 보통으로
         </button>
-        <button onclick="openAddQuestionModal()"
-          class="px-3 py-2 rounded-xl bg-[#FFF8EB] border-2 border-[#D97706] text-[#92400E] font-bold text-sm sm:text-base shadow-sm active:scale-95 transition">
-          ➕ 가족 질문 추가
-        </button>
         <button onclick="openArchiveModal()"
-          class="px-3 py-2 rounded-xl bg-[#4A3525] text-white font-bold text-sm sm:text-base shadow-sm active:scale-95 transition flex items-center gap-1.5">
+          class="px-3.5 py-2 rounded-xl bg-[#4A3525] text-white font-bold text-base shadow-sm active:scale-95 transition flex items-center gap-1.5">
           <span>📚 이야기 모음</span>
-          <span id="saved-count-badge" class="bg-[#D97706] text-white text-xs sm:text-sm px-2 py-0.5 rounded-full">0</span>
+          <span id="saved-count-badge" class="bg-[#D97706] text-white text-sm px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
     </div>
@@ -63,19 +59,21 @@
   <!-- 메인 인터뷰 영역 -->
   <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
 
-    <!-- 장(Chapter) 표시 및 질문 다시 듣기 -->
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span id="question-counter" class="px-3 py-2 rounded-xl bg-[#4A3525] text-white font-bold text-sm sm:text-base">
-          1 / 7
+    <!-- 1. 장(Chapter) 및 질문 선택 풀다운 메뉴 + 질문 다시 듣기 -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex-1 relative">
+        <select id="chapter-select" onchange="selectQuestionByIndex(this.value)"
+          aria-label="질문 및 장 선택"
+          class="w-full appearance-none px-4 py-3 pr-10 rounded-xl bg-[#EFE4D4] hover:bg-[#E7D8C3] text-[#4A3525] font-bold text-base sm:text-lg border-2 border-[#D8C7B0] focus:border-[#B45309] focus:outline-none cursor-pointer shadow-sm transition">
+          <!-- 자바스크립트로 옵션 자동 생성 -->
+        </select>
+        <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5C4033] font-bold text-sm">
+          ▼
         </span>
-        <div id="chapter-badge" class="px-4 py-2 rounded-xl bg-[#EFE4D4] text-[#5C4033] font-bold text-base sm:text-lg border border-[#D8C7B0]">
-          제2장. 학창 시절과 청춘의 꿈
-        </div>
       </div>
 
       <button onclick="speakCurrentQuestion()"
-        class="px-4 py-2.5 rounded-xl bg-[#FFF8EB] border-2 border-[#D97706] text-[#92400E] font-bold text-lg flex items-center gap-2 shadow-sm hover:bg-[#FEF3C7] active:scale-95 transition">
+        class="px-4 py-2.5 rounded-xl bg-[#FFF8EB] border-2 border-[#D97706] text-[#92400E] font-bold text-lg flex items-center justify-center gap-2 shadow-sm hover:bg-[#FEF3C7] active:scale-95 transition shrink-0">
         <span>🔊</span>
         <span>질문 다시 듣기</span>
       </button>
@@ -122,17 +120,21 @@
       </div>
     </section>
 
-    <!-- 하단 이전 / 저장 및 다음 질문 버튼 -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-8">
-      <button onclick="prevQuestion()"
-        class="py-5 px-6 rounded-2xl bg-[#EAE0D1] hover:bg-[#DFD2BE] text-[#4A3525] font-bold text-xl sm:text-2xl shadow-sm active:scale-98 transition">
-        ⬅️ 이전 질문
-      </button>
+    <!-- 2. 하단 단독 저장 및 다음 질문 버튼 -->
+    <section class="pb-2">
       <button onclick="saveAndNextQuestion()"
-        class="py-5 px-6 rounded-2xl bg-[#1E6B43] hover:bg-[#175434] text-white font-bold text-xl sm:text-2xl shadow-md active:scale-98 transition">
+        class="w-full py-5 px-6 rounded-2xl bg-[#1E6B43] hover:bg-[#175434] text-white font-bold text-xl sm:text-2xl shadow-md active:scale-98 transition">
         이야기 저장하고 다음으로 ➡️
       </button>
     </section>
+
+    <!-- 3. 우측 하단 작은 가족 질문 추가 버튼 -->
+    <div class="flex justify-end pb-8">
+      <button onclick="openAddQuestionModal()"
+        class="px-3 py-1.5 rounded-lg bg-[#F3ECE0] hover:bg-[#E7D8C3] border border-[#D8C7B0] text-[#6B5B4E] text-xs sm:text-sm font-medium transition">
+        ➕ 가족 질문 추가
+      </button>
+    </div>
 
   </main>
 
@@ -219,36 +221,43 @@
     const DEFAULT_QUESTIONS = [
       {
         chapter: "제2장. 학창 시절과 청춘의 꿈 (이어쓰기)",
+        shortTitle: "11등 합격 확인 후 귀갓길 이야기",
         text: "아버님, 지난번에 지붕 양철 배수관 뒤에 가려져 있던 240명 중 11등 합격 명단을 극적으로 찾으셨던 이야기까지 들었습니다. 그 11등 합격 사실을 확인하시고 할아버지와 함께 집으로 돌아가실 때 기분이 어떠셨나요? 대식구가 모여 살던 집안 식구들의 반응도 들려주세요.",
         isCustom: false
       },
       {
         chapter: "제1장. 고향과 어린 시절",
+        shortTitle: "사랑방에서 할아버지께 들은 가르침",
         text: "아버님께서 어린 시절 할아버지와 사랑방에서 함께 주무시며 공부하시던 때가 기억나시나요? 그 시절 할아버지께 들었던 말씀 중 지금도 마음에 남아 있는 가르침이 있다면 들려주세요.",
         isCustom: false
       },
       {
         chapter: "제1장. 고향과 어린 시절",
+        shortTitle: "대식구가 모여 살던 집안 풍경",
         text: "작은아버지들과 손주들까지 대식구가 함께 살던 그 시절 집안 풍경은 어떠했나요? 명절이나 제삿날, 혹은 밥상머리에서 기억나는 에피소드가 있으신가요?",
         isCustom: false
       },
       {
         chapter: "제2장. 학창 시절과 청춘의 꿈",
+        shortTitle: "학창 시절의 선생님과 친구들",
         text: "어렵게 합격하신 학교에 입학하신 뒤 학창 시절은 어떻게 보내셨나요? 가장 기억에 남는 선생님이나 함께 어울리던 친구 이야기가 있다면 들려주세요.",
         isCustom: false
       },
       {
         chapter: "제3장. 가정을 이루고 살아온 세월",
+        shortTitle: "장모님과의 첫 인연과 결혼",
         text: "장모님과 처음 인연을 맺고 가정을 이루시던 때의 기억이 나시나요? 처음 뵈었을 때의 인상이나 결혼식 날의 풍경을 들려주세요.",
         isCustom: false
       },
       {
         chapter: "제3장. 가정을 이루고 살아온 세월",
+        shortTitle: "자녀들을 키우며 보람찼던 순간",
         text: "자녀들을 키우시며 가장 보람찼던 순간이나, 아버지로서 마음속에 깊이 간직해 오신 가족 이야기가 있다면 편하게 말씀해 주세요.",
         isCustom: false
       },
       {
         chapter: "제4장. 인생의 지혜와 남기고 싶은 말씀",
+        shortTitle: "후손들에게 전하고 싶은 삶의 지혜",
         text: "여든 평생을 살아오시면서 가장 잘했다고 생각하시는 일과, 후손들에게 꼭 전해주고 싶은 삶의 지혜가 있다면 한 말씀 남겨주세요.",
         isCustom: false
       }
@@ -281,17 +290,42 @@
     }
 
     function rebuildQuestionList() {
-      const customQs = getCustomQuestions().map(q => ({ ...q, isCustom: true }));
+      const customQs = getCustomQuestions().map(q => ({
+        ...q,
+        shortTitle: q.text.length > 18 ? q.text.slice(0, 18) + "..." : q.text,
+        isCustom: true
+      }));
       allQuestions = [...DEFAULT_QUESTIONS, ...customQs];
       if (currentIndex >= allQuestions.length) {
         currentIndex = Math.max(0, allQuestions.length - 1);
       }
+      renderChapterDropdown();
+    }
+
+    // 풀다운 메뉴 옵션 렌더링
+    function renderChapterDropdown() {
+      const selectEl = document.getElementById("chapter-select");
+      selectEl.innerHTML = allQuestions.map((q, idx) => {
+        const prefix = `${idx + 1}/${allQuestions.length}`;
+        const label = q.shortTitle ? `${q.chapter} - ${q.shortTitle}` : q.chapter;
+        return `<option value="${idx}">[${prefix}] ${label}</option>`;
+      }).join("");
+      selectEl.value = currentIndex;
+    }
+
+    // 풀다운에서 질문 직접 선택 시 이동
+    function selectQuestionByIndex(idxStr) {
+      if (isRecording) stopRecording();
+      saveCurrentStory();
+      currentIndex = parseInt(idxStr, 10) || 0;
+      loadCurrentQuestion();
     }
 
     function loadCurrentQuestion() {
       const q = allQuestions[currentIndex];
-      document.getElementById("question-counter").textContent = `${currentIndex + 1} / ${allQuestions.length}`;
-      document.getElementById("chapter-badge").textContent = q.chapter;
+      const selectEl = document.getElementById("chapter-select");
+      if (selectEl) selectEl.value = currentIndex;
+
       document.getElementById("question-display").textContent = q.text;
 
       const customTag = document.getElementById("custom-tag");
@@ -335,7 +369,7 @@
 
       document.getElementById("new-q-text").value = "";
       rebuildQuestionList();
-      currentIndex = allQuestions.length - 1; // 방금 추가한 질문으로 이동
+      currentIndex = allQuestions.length - 1;
       loadCurrentQuestion();
       closeAddQuestionModal();
       showToast("가족의 질문이 추가되었습니다!");
@@ -569,17 +603,6 @@
         loadCurrentQuestion();
       } else {
         showToast("준비된 모든 질문을 마쳤습니다. 상단 [이야기 모음]에서 확인해 주세요!");
-      }
-    }
-
-    function prevQuestion() {
-      if (isRecording) stopRecording();
-      saveCurrentStory();
-      if (currentIndex > 0) {
-        currentIndex--;
-        loadCurrentQuestion();
-      } else {
-        showToast("첫 번째 질문입니다.");
       }
     }
 
