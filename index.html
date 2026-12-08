@@ -1,0 +1,669 @@
+ <!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아버님 자서전 - 구술 인터뷰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #FBF8F1;
+      color: #2C241E;
+      word-break: keep-all;
+    }
+    .serif {
+      font-family: 'Noto Serif KR', serif;
+    }
+    .font-scale-normal .q-text { font-size: 1.55rem; line-height: 1.65; }
+    .font-scale-large .q-text { font-size: 1.95rem; line-height: 1.7; }
+
+    .font-scale-normal .a-text { font-size: 1.35rem; line-height: 1.7; }
+    .font-scale-large .a-text { font-size: 1.7rem; line-height: 1.75; }
+
+    .pulse-ring {
+      animation: pulse-ring 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+      70% { transform: scale(1); box-shadow: 0 0 0 22px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+  </style>
+</head>
+<body class="font-scale-large min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-[#F3ECE0] border-b-2 border-[#E2D5C3] px-4 py-4 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">📖</span>
+        <h1 class="serif text-xl sm:text-2xl font-bold text-[#4A3525]">아버님 자서전</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-font-toggle" onclick="toggleFontSize()"
+          class="px-3 py-2 rounded-xl bg-white border-2 border-[#C8B69E] text-[#4A3525] font-bold text-sm sm:text-base shadow-sm active:scale-95 transition">
+          🔍 글자 보통으로
+        </button>
+        <button onclick="openAddQuestionModal()"
+          class="px-3 py-2 rounded-xl bg-[#FFF8EB] border-2 border-[#D97706] text-[#92400E] font-bold text-sm sm:text-base shadow-sm active:scale-95 transition">
+          ➕ 가족 질문 추가
+        </button>
+        <button onclick="openArchiveModal()"
+          class="px-3 py-2 rounded-xl bg-[#4A3525] text-white font-bold text-sm sm:text-base shadow-sm active:scale-95 transition flex items-center gap-1.5">
+          <span>📚 이야기 모음</span>
+          <span id="saved-count-badge" class="bg-[#D97706] text-white text-xs sm:text-sm px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 인터뷰 영역 -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+
+    <!-- 장(Chapter) 표시 및 질문 다시 듣기 -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span id="question-counter" class="px-3 py-2 rounded-xl bg-[#4A3525] text-white font-bold text-sm sm:text-base">
+          1 / 7
+        </span>
+        <div id="chapter-badge" class="px-4 py-2 rounded-xl bg-[#EFE4D4] text-[#5C4033] font-bold text-base sm:text-lg border border-[#D8C7B0]">
+          제2장. 학창 시절과 청춘의 꿈
+        </div>
+      </div>
+
+      <button onclick="speakCurrentQuestion()"
+        class="px-4 py-2.5 rounded-xl bg-[#FFF8EB] border-2 border-[#D97706] text-[#92400E] font-bold text-lg flex items-center gap-2 shadow-sm hover:bg-[#FEF3C7] active:scale-95 transition">
+        <span>🔊</span>
+        <span>질문 다시 듣기</span>
+      </button>
+    </div>
+
+    <!-- 질문 카드 -->
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#E2D5C3] shadow-md relative">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm sm:text-base font-bold text-[#8C6D53]">오늘의 여쭙는 말씀</span>
+        <span id="custom-tag" class="hidden px-2.5 py-0.5 rounded-lg bg-[#FEF3C7] text-[#92400E] text-xs sm:text-sm font-bold border border-[#F59E0B]">
+          ✨ 가족이 추가한 질문
+        </span>
+      </div>
+      <p id="question-display" class="q-text serif font-bold text-[#1F1916] tracking-tight">
+        질문을 불러오는 중입니다...
+      </p>
+    </section>
+
+    <!-- 답변(구술) 카드 -->
+    <section class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#D8C7B0] shadow-md flex-1 flex flex-col justify-between gap-6">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-lg sm:text-xl font-bold text-[#5C4033]">📝 아버님께서 말씀하신 내용</span>
+          <span id="recording-status" class="hidden text-red-600 font-bold text-lg animate-pulse">
+            ● 지금 말씀을 듣고 있습니다...
+          </span>
+        </div>
+
+        <textarea id="answer-input" rows="5"
+          placeholder="아래 빨간색 [말씀 시작하기] 버튼을 누르시고 편하게 옛날이야기를 들려주세요. 말씀하신 내용이 이곳에 큰 글씨로 자동으로 적힙니다."
+          class="a-text w-full p-5 rounded-2xl bg-[#FAF6F0] border-2 border-[#E2D5C3] focus:border-[#B45309] focus:bg-white focus:outline-none text-[#1F1916] resize-none"></textarea>
+      </div>
+
+      <!-- 대형 음성 녹음 버튼 -->
+      <div class="flex flex-col items-center gap-3">
+        <button id="btn-mic" onclick="toggleRecording()"
+          class="w-full py-6 px-6 rounded-2xl bg-[#B91C1C] hover:bg-[#991B1B] text-white font-black text-2xl sm:text-3xl shadow-lg flex items-center justify-center gap-3 transition active:scale-98">
+          <span id="mic-icon" class="text-3xl sm:text-4xl">🎙️</span>
+          <span id="mic-label">말씀 시작하기</span>
+        </button>
+        <p id="mic-hint" class="text-base sm:text-lg text-[#6B5B4E] text-center">
+          버튼을 누르시고 말씀하신 뒤, 끝나면 한 번 더 눌러주세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- 하단 이전 / 저장 및 다음 질문 버튼 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-8">
+      <button onclick="prevQuestion()"
+        class="py-5 px-6 rounded-2xl bg-[#EAE0D1] hover:bg-[#DFD2BE] text-[#4A3525] font-bold text-xl sm:text-2xl shadow-sm active:scale-98 transition">
+        ⬅️ 이전 질문
+      </button>
+      <button onclick="saveAndNextQuestion()"
+        class="py-5 px-6 rounded-2xl bg-[#1E6B43] hover:bg-[#175434] text-white font-bold text-xl sm:text-2xl shadow-md active:scale-98 transition">
+        이야기 저장하고 다음으로 ➡️
+      </button>
+    </section>
+
+  </main>
+
+  <!-- 가족 추가 질문 입력 및 관리 모달 -->
+  <div id="add-question-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#FBF8F1] rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col border-2 border-[#C8B69E] shadow-2xl overflow-hidden">
+      <div class="p-6 bg-[#F3ECE0] border-b border-[#E2D5C3] flex items-center justify-between">
+        <div>
+          <h2 class="serif text-2xl font-bold text-[#4A3525]">➕ 가족의 추가 질문 넣기</h2>
+          <p class="text-sm sm:text-base text-[#6B5B4E] mt-1">아버님께 여쭙고 싶은 질문을 미리 등록해 두세요.</p>
+        </div>
+        <button onclick="closeAddQuestionModal()" class="text-3xl font-bold text-[#6B5B4E] hover:text-black px-2">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div>
+          <label class="block text-base font-bold text-[#4A3525] mb-1.5">어느 장(시대)에 넣을까요?</label>
+          <select id="new-q-chapter" class="w-full p-3.5 rounded-xl bg-white border-2 border-[#C8B69E] text-base font-medium text-[#2C241E]">
+            <option value="제1장. 고향과 어린 시절">제1장. 고향과 어린 시절</option>
+            <option value="제2장. 학창 시절과 청춘의 꿈">제2장. 학창 시절과 청춘의 꿈</option>
+            <option value="제3장. 가정을 이루고 살아온 세월">제3장. 가정을 이루고 살아온 세월</option>
+            <option value="제4장. 인생의 지혜와 남기고 싶은 말씀">제4장. 인생의 지혜와 남기고 싶은 말씀</option>
+            <option value="가족이 여쭙는 특별 질문" selected>가족이 여쭙는 특별 질문</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-base font-bold text-[#4A3525] mb-1.5">여쭙고 싶은 질문 내용</label>
+          <textarea id="new-q-text" rows="3"
+            placeholder="예: 아버님, 젊은 시절 가장 좋아하셨던 노래나 즐겨 드시던 음식이 있으셨나요?"
+            class="w-full p-4 rounded-xl bg-white border-2 border-[#C8B69E] text-lg text-[#1F1916] focus:border-[#D97706] focus:outline-none"></textarea>
+        </div>
+
+        <button onclick="addCustomQuestion()"
+          class="w-full py-4 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-xl shadow-md active:scale-98 transition">
+          이 질문 등록하고 바로 보기
+        </button>
+
+        <!-- 등록된 가족 추가 질문 목록 -->
+        <div class="pt-4 border-t border-[#E2D5C3]">
+          <h3 class="font-bold text-base text-[#5C4033] mb-2">📌 가족이 직접 추가한 질문 목록</h3>
+          <div id="custom-q-list" class="space-y-2">
+            <!-- 동적 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 저장된 이야기 모음 (사위/가족 정리용 모달) -->
+  <div id="archive-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#FBF8F1] rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col border-2 border-[#C8B69E] shadow-2xl overflow-hidden">
+      <div class="p-6 bg-[#F3ECE0] border-b border-[#E2D5C3] flex items-center justify-between">
+        <div>
+          <h2 class="serif text-2xl font-bold text-[#4A3525]">📚 아버님 구술 이야기 모음</h2>
+          <p class="text-sm sm:text-base text-[#6B5B4E] mt-1">복사하거나 파일로 저장해 제미나이 '장인어른 회고록' 노트북 소스로 추가하세요.</p>
+        </div>
+        <button onclick="closeArchiveModal()" class="text-3xl font-bold text-[#6B5B4E] hover:text-black px-2">✕</button>
+      </div>
+
+      <div id="archive-list" class="p-6 overflow-y-auto flex-1 space-y-4">
+        <!-- 저장된 항목이 여기에 표시됨 -->
+      </div>
+
+      <div class="p-5 bg-[#F3ECE0] border-t border-[#E2D5C3] flex flex-wrap gap-3 justify-end">
+        <button onclick="copyAllStories()"
+          class="flex-1 sm:flex-none py-3.5 px-5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white font-bold text-lg shadow">
+          📋 전체 이야기 복사하기
+        </button>
+        <button onclick="downloadTxtFile()"
+          class="flex-1 sm:flex-none py-3.5 px-5 rounded-xl bg-[#4A3525] hover:bg-[#36261A] text-white font-bold text-lg shadow">
+          💾 파일(.txt)로 저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알림 토스트 -->
+  <div id="toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#2C241E] text-white px-6 py-4 rounded-2xl text-xl font-bold shadow-2xl z-50 text-center">
+  </div>
+
+  <script>
+    // 기본 질문 목록 (기존 기록에서 자연스럽게 이어지도록 구성)
+    const DEFAULT_QUESTIONS = [
+      {
+        chapter: "제2장. 학창 시절과 청춘의 꿈 (이어쓰기)",
+        text: "아버님, 지난번에 지붕 양철 배수관 뒤에 가려져 있던 240명 중 11등 합격 명단을 극적으로 찾으셨던 이야기까지 들었습니다. 그 11등 합격 사실을 확인하시고 할아버지와 함께 집으로 돌아가실 때 기분이 어떠셨나요? 대식구가 모여 살던 집안 식구들의 반응도 들려주세요.",
+        isCustom: false
+      },
+      {
+        chapter: "제1장. 고향과 어린 시절",
+        text: "아버님께서 어린 시절 할아버지와 사랑방에서 함께 주무시며 공부하시던 때가 기억나시나요? 그 시절 할아버지께 들었던 말씀 중 지금도 마음에 남아 있는 가르침이 있다면 들려주세요.",
+        isCustom: false
+      },
+      {
+        chapter: "제1장. 고향과 어린 시절",
+        text: "작은아버지들과 손주들까지 대식구가 함께 살던 그 시절 집안 풍경은 어떠했나요? 명절이나 제삿날, 혹은 밥상머리에서 기억나는 에피소드가 있으신가요?",
+        isCustom: false
+      },
+      {
+        chapter: "제2장. 학창 시절과 청춘의 꿈",
+        text: "어렵게 합격하신 학교에 입학하신 뒤 학창 시절은 어떻게 보내셨나요? 가장 기억에 남는 선생님이나 함께 어울리던 친구 이야기가 있다면 들려주세요.",
+        isCustom: false
+      },
+      {
+        chapter: "제3장. 가정을 이루고 살아온 세월",
+        text: "장모님과 처음 인연을 맺고 가정을 이루시던 때의 기억이 나시나요? 처음 뵈었을 때의 인상이나 결혼식 날의 풍경을 들려주세요.",
+        isCustom: false
+      },
+      {
+        chapter: "제3장. 가정을 이루고 살아온 세월",
+        text: "자녀들을 키우시며 가장 보람찼던 순간이나, 아버지로서 마음속에 깊이 간직해 오신 가족 이야기가 있다면 편하게 말씀해 주세요.",
+        isCustom: false
+      },
+      {
+        chapter: "제4장. 인생의 지혜와 남기고 싶은 말씀",
+        text: "여든 평생을 살아오시면서 가장 잘했다고 생각하시는 일과, 후손들에게 꼭 전해주고 싶은 삶의 지혜가 있다면 한 말씀 남겨주세요.",
+        isCustom: false
+      }
+    ];
+
+    let allQuestions = [];
+    let currentIndex = 0;
+    let isLargeFont = true;
+    let isRecording = false;
+    let recognition = null;
+    let finalTranscript = "";
+
+    const STORAGE_KEY = "father_in_law_memoir_v1";
+    const CUSTOM_Q_KEY = "father_in_law_custom_questions_v1";
+
+    // 초기화
+    window.addEventListener("DOMContentLoaded", () => {
+      rebuildQuestionList();
+      initSpeechRecognition();
+      loadCurrentQuestion();
+      updateSavedCount();
+    });
+
+    function getCustomQuestions() {
+      try {
+        return JSON.parse(localStorage.getItem(CUSTOM_Q_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function rebuildQuestionList() {
+      const customQs = getCustomQuestions().map(q => ({ ...q, isCustom: true }));
+      allQuestions = [...DEFAULT_QUESTIONS, ...customQs];
+      if (currentIndex >= allQuestions.length) {
+        currentIndex = Math.max(0, allQuestions.length - 1);
+      }
+    }
+
+    function loadCurrentQuestion() {
+      const q = allQuestions[currentIndex];
+      document.getElementById("question-counter").textContent = `${currentIndex + 1} / ${allQuestions.length}`;
+      document.getElementById("chapter-badge").textContent = q.chapter;
+      document.getElementById("question-display").textContent = q.text;
+
+      const customTag = document.getElementById("custom-tag");
+      if (q.isCustom) {
+        customTag.classList.remove("hidden");
+      } else {
+        customTag.classList.add("hidden");
+      }
+
+      // 이미 저장된 답변이 있으면 불러오기
+      const saved = getSavedStories();
+      const existing = saved.find(item => item.question === q.text);
+      const inputEl = document.getElementById("answer-input");
+      inputEl.value = existing ? existing.answer : "";
+      finalTranscript = inputEl.value;
+    }
+
+    // 가족 질문 추가 모달 관리
+    function openAddQuestionModal() {
+      if (isRecording) stopRecording();
+      renderCustomQuestionList();
+      document.getElementById("add-question-modal").classList.remove("hidden");
+    }
+
+    function closeAddQuestionModal() {
+      document.getElementById("add-question-modal").classList.add("hidden");
+    }
+
+    function addCustomQuestion() {
+      const chapter = document.getElementById("new-q-chapter").value;
+      const text = document.getElementById("new-q-text").value.trim();
+
+      if (!text) {
+        showToast("여쭙고 싶은 질문 내용을 입력해 주세요.");
+        return;
+      }
+
+      const customQs = getCustomQuestions();
+      customQs.push({ id: Date.now(), chapter, text });
+      localStorage.setItem(CUSTOM_Q_KEY, JSON.stringify(customQs));
+
+      document.getElementById("new-q-text").value = "";
+      rebuildQuestionList();
+      currentIndex = allQuestions.length - 1; // 방금 추가한 질문으로 이동
+      loadCurrentQuestion();
+      closeAddQuestionModal();
+      showToast("가족의 질문이 추가되었습니다!");
+    }
+
+    function deleteCustomQuestion(id) {
+      const customQs = getCustomQuestions().filter(q => q.id !== id);
+      localStorage.setItem(CUSTOM_Q_KEY, JSON.stringify(customQs));
+      rebuildQuestionList();
+      loadCurrentQuestion();
+      renderCustomQuestionList();
+      showToast("추가했던 질문이 삭제되었습니다.");
+    }
+
+    function selectCustomQuestion(id) {
+      const idx = allQuestions.findIndex(q => q.id === id);
+      if (idx >= 0) {
+        currentIndex = idx;
+        loadCurrentQuestion();
+        closeAddQuestionModal();
+      }
+    }
+
+    function renderCustomQuestionList() {
+      const customQs = getCustomQuestions();
+      const listEl = document.getElementById("custom-q-list");
+      if (customQs.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-[#6B5B4E] py-2">아직 추가된 가족 질문이 없습니다.</p>`;
+        return;
+      }
+      listEl.innerHTML = customQs.map(q => `
+        <div class="bg-white p-3.5 rounded-xl border border-[#D8C7B0] flex items-start justify-between gap-2">
+          <div class="flex-1 cursor-pointer" onclick="selectCustomQuestion(${q.id})">
+            <div class="text-xs font-bold text-[#8C6D53]">${q.chapter}</div>
+            <div class="text-sm font-medium text-[#1F1916] mt-0.5">${q.text}</div>
+          </div>
+          <button onclick="deleteCustomQuestion(${q.id})"
+            class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-bold border border-red-200 hover:bg-red-100">
+            삭제
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // 글자 크기 전환
+    function toggleFontSize() {
+      isLargeFont = !isLargeFont;
+      const body = document.body;
+      const btn = document.getElementById("btn-font-toggle");
+      if (isLargeFont) {
+        body.classList.remove("font-scale-normal");
+        body.classList.add("font-scale-large");
+        btn.textContent = "🔍 글자 보통으로";
+      } else {
+        body.classList.remove("font-scale-large");
+        body.classList.add("font-scale-normal");
+        btn.textContent = "🔍 글자 더 크게";
+      }
+    }
+
+    // 질문 음성으로 읽어주기 (TTS)
+    function speakCurrentQuestion() {
+      if (!("speechSynthesis" in window)) {
+        showToast("이 브라우저에서는 음성 읽기 기능을 지원하지 않습니다.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const text = allQuestions[currentIndex].text;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ko-KR";
+      utterance.rate = 0.88;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 음성 인식(STT) 초기화
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById("mic-hint").textContent = "※ 음성 인식을 사용하려면 크롬(Chrome)이나 엣지(Edge) 브라우저를 이용해 주세요.";
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "ko-KR";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        updateMicUI(true);
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += (finalTranscript ? " " : "") + event.results[i][0].transcript.trim();
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        const inputEl = document.getElementById("answer-input");
+        inputEl.value = finalTranscript + (interimTranscript ? " " + interimTranscript : "");
+        inputEl.scrollTop = inputEl.scrollHeight;
+      };
+
+      recognition.onerror = (event) => {
+        console.error("음성 인식 오류:", event.error);
+        if (event.error === "not-allowed") {
+          showToast("마이크 사용 권한을 허용해 주세요.");
+        }
+        stopRecording();
+      };
+
+      recognition.onend = () => {
+        if (isRecording) {
+          try {
+            recognition.start();
+          } catch (e) {
+            stopRecording();
+          }
+        } else {
+          updateMicUI(false);
+        }
+      };
+    }
+
+    function toggleRecording() {
+      if (!recognition) {
+        showToast("크롬 또는 엣지 브라우저에서 이용해 주세요.");
+        return;
+      }
+      if (isRecording) {
+        stopRecording();
+      } else {
+        window.speechSynthesis.cancel();
+        finalTranscript = document.getElementById("answer-input").value.trim();
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (e) {}
+      }
+      updateMicUI(false);
+    }
+
+    function updateMicUI(recording) {
+      const btn = document.getElementById("btn-mic");
+      const icon = document.getElementById("mic-icon");
+      const label = document.getElementById("mic-label");
+      const status = document.getElementById("recording-status");
+      const hint = document.getElementById("mic-hint");
+
+      if (recording) {
+        btn.classList.remove("bg-[#B91C1C]", "hover:bg-[#991B1B]");
+        btn.classList.add("bg-[#1D4ED8]", "hover:bg-[#1E40AF]", "pulse-ring");
+        icon.textContent = "⏹️";
+        label.textContent = "말씀 다 했어요 (멈추기)";
+        status.classList.remove("hidden");
+        hint.textContent = "편하게 말씀하세요. 다 하셨으면 파란색 버튼을 눌러주세요.";
+      } else {
+        btn.classList.remove("bg-[#1D4ED8]", "hover:bg-[#1E40AF]", "pulse-ring");
+        btn.classList.add("bg-[#B91C1C]", "hover:bg-[#991B1B]");
+        icon.textContent = "🎙️";
+        label.textContent = "말씀 시작하기";
+        status.classList.add("hidden");
+        hint.textContent = "버튼을 누르시고 말씀하신 뒤, 끝나면 한 번 더 눌러주세요.";
+      }
+    }
+
+    // 로컬 스토리지 저장 관리
+    function getSavedStories() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCurrentStory() {
+      const answerText = document.getElementById("answer-input").value.trim();
+      if (!answerText) return false;
+
+      const q = allQuestions[currentIndex];
+      const saved = getSavedStories();
+      const now = new Date().toLocaleDateString("ko-KR");
+      const idx = saved.findIndex(item => item.question === q.text);
+
+      const entry = {
+        chapter: q.chapter,
+        question: q.text,
+        answer: answerText,
+        date: now
+      };
+
+      if (idx >= 0) {
+        saved[idx] = entry;
+      } else {
+        saved.push(entry);
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      updateSavedCount();
+      return true;
+    }
+
+    function updateSavedCount() {
+      const count = getSavedStories().length;
+      document.getElementById("saved-count-badge").textContent = count;
+    }
+
+    function saveAndNextQuestion() {
+      if (isRecording) stopRecording();
+      const saved = saveCurrentStory();
+      if (saved) {
+        showToast("아버님의 소중한 이야기가 저장되었습니다!");
+      }
+
+      if (currentIndex < allQuestions.length - 1) {
+        currentIndex++;
+        loadCurrentQuestion();
+      } else {
+        showToast("준비된 모든 질문을 마쳤습니다. 상단 [이야기 모음]에서 확인해 주세요!");
+      }
+    }
+
+    function prevQuestion() {
+      if (isRecording) stopRecording();
+      saveCurrentStory();
+      if (currentIndex > 0) {
+        currentIndex--;
+        loadCurrentQuestion();
+      } else {
+        showToast("첫 번째 질문입니다.");
+      }
+    }
+
+    // 이야기 모음 모달
+    function openArchiveModal() {
+      if (isRecording) stopRecording();
+      saveCurrentStory();
+
+      const saved = getSavedStories();
+      const listEl = document.getElementById("archive-list");
+
+      if (saved.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-lg text-[#6B5B4E] py-10">아직 저장된 이야기가 없습니다.<br>질문에 답변을 남기신 뒤 저장해 보세요.</p>`;
+      } else {
+        listEl.innerHTML = saved.map((item, i) => `
+          <div class="bg-white p-5 rounded-2xl border border-[#D8C7B0] shadow-sm">
+            <div class="flex justify-between items-center text-sm text-[#8C6D53] font-bold mb-1">
+              <span>${item.chapter}</span>
+              <span>${item.date}</span>
+            </div>
+            <p class="font-bold text-base text-[#4A3525] mb-2">Q${i + 1}. ${item.question}</p>
+            <p class="text-base text-[#1F1916] whitespace-pre-wrap leading-relaxed bg-[#FAF6F0] p-3.5 rounded-xl">${item.answer}</p>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("archive-modal").classList.remove("hidden");
+    }
+
+    function closeArchiveModal() {
+      document.getElementById("archive-modal").classList.add("hidden");
+    }
+
+    function formatExportText() {
+      const saved = getSavedStories();
+      if (saved.length === 0) return "";
+      const today = new Date().toISOString().slice(0, 10);
+      let text = `[장인어른(아버님) 자서전 구술 녹취록 - ${today}]\n\n`;
+      saved.forEach((item, idx) => {
+        text += `----------------------------------------\n`;
+        text += `[${item.chapter}] (${item.date})\n`;
+        text += `질문 ${idx + 1}: ${item.question}\n\n`;
+        text += `아버님 말씀:\n${item.answer}\n\n`;
+      });
+      return text;
+    }
+
+    function copyAllStories() {
+      const text = formatExportText();
+      if (!text) {
+        showToast("복사할 이야기가 없습니다.");
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("전체 이야기가 복사되었습니다! 노트북에 붙여넣기 하세요.");
+      });
+    }
+
+    function downloadTxtFile() {
+      const text = formatExportText();
+      if (!text) {
+        showToast("저장할 이야기가 없습니다.");
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `장인어른_구술기록_${today}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("텍스트 파일로 저장되었습니다.");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
